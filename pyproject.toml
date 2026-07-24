@@ -1,0 +1,23 @@
+[project]
+name = "nba-mvp-predictor"
+version = "0.1.0"
+description = "Backtested NBA MVP vote-share ranking model built from player, team, and historical award data."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pandas>=2.0",
+    "numpy>=1.24",
+    "lxml>=4.9",
+]
+
+[project.optional-dependencies]
+scraping = [
+    "requests>=2.31",
+    "beautifulsoup4>=4.12",
+]
+
+[project.scripts]
+nba-mvp = "mvp_predictor.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

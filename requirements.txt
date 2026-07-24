@@ -1,0 +1,7 @@
+pandas>=2.0
+numpy>=1.24
+lxml>=4.9
+
+# Optional for rebuilding the dataset from Basketball Reference pages:
+requests>=2.31
+beautifulsoup4>=4.12
