@@ -43,6 +43,7 @@ BASE_PREDICTORS = [
 ]
 
 RATIO_FEATURES = ["PTS", "AST", "STL", "BLK", "3P", "TRB", "WS/48"]
+PERCENTILE_FEATURES = ["PTS", "TRB", "AST", "STL", "BLK", "eFG%", "W/L%", "SRS", "G"]
 
 
 def load_stats(path: str | Path = "data/processed/player_mvp_stats.csv") -> pd.DataFrame:
@@ -75,12 +76,41 @@ def add_relative_features(stats: pd.DataFrame) -> pd.DataFrame:
     return stats
 
 
+def add_candidate_profile_features(stats: pd.DataFrame) -> pd.DataFrame:
+    """Add within-season ranks and MVP-style stat/team interactions."""
+    stats = stats.copy()
+    available = [feature for feature in PERCENTILE_FEATURES if feature in stats.columns]
+    for feature in available:
+        stats[f"{feature}_PCTL"] = stats.groupby("Year")[feature].rank(pct=True)
+
+    required = {"PTS_PCTL", "AST_PCTL", "TRB_PCTL", "eFG%_PCTL", "W/L%_PCTL"}
+    if required.issubset(stats.columns):
+        stats["OFFENSIVE_PROFILE"] = (
+            0.50 * stats["PTS_PCTL"]
+            + 0.22 * stats["AST_PCTL"]
+            + 0.15 * stats["TRB_PCTL"]
+            + 0.13 * stats["eFG%_PCTL"]
+        )
+        stats["MVP_PROFILE"] = stats["OFFENSIVE_PROFILE"] * (
+            0.45 + 0.55 * stats["W/L%_PCTL"]
+        )
+        stats["PTS_TEAM_INTERACTION"] = stats["PTS_PCTL"] * stats["W/L%_PCTL"]
+
+    return stats
+
+
 def get_predictors(stats: pd.DataFrame) -> list[str]:
     """Return the predictor columns that exist in the current dataset."""
-    relative = [column for column in stats.columns if column.endswith("_R")]
-    return [column for column in BASE_PREDICTORS + relative if column in stats.columns]
+    engineered = [
+        column
+        for column in stats.columns
+        if column.endswith("_R")
+        or column.endswith("_PCTL")
+        or column in {"OFFENSIVE_PROFILE", "MVP_PROFILE", "PTS_TEAM_INTERACTION"}
+    ]
+    return [column for column in BASE_PREDICTORS + engineered if column in stats.columns]
 
 
 def prepare_stats(path: str | Path = "data/processed/player_mvp_stats.csv") -> tuple[pd.DataFrame, list[str]]:
-    stats = add_relative_features(load_stats(path))
+    stats = add_candidate_profile_features(add_relative_features(load_stats(path)))
     return stats, get_predictors(stats)
