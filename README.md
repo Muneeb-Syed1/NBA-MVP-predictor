@@ -84,6 +84,8 @@ python scripts/export_dashboard_data.py
 
 ## Dashboard
 
+[Open the live MVP dashboard](https://muneeb-nba-mvp-model.sneeb.chatgpt.site)
+
 The dashboard lets you switch seasons, compare the model favorite with the actual winner, inspect the top-10 candidate board, and review recent AP@5 performance. Its source and deployment configuration live in `dashboard/`.
 
 ## Next improvements
