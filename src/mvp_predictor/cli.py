@@ -25,6 +25,8 @@ def run_backtest(args: argparse.Namespace) -> None:
 
     score_column = f"AP@{args.k}"
     print(f"Mean {score_column}: {summary[score_column].mean():.3f}")
+    print(f"Winner accuracy: {summary['Winner Correct'].mean():.1%}")
+    print(f"Top-3 winner coverage: {(summary['Actual MVP Predicted Rank'] <= 3).mean():.1%}")
     print()
     _print_table(summary, ["Year", score_column, "Predicted MVP", "Actual MVP"], rows=len(summary))
     print()

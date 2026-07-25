@@ -76,6 +76,11 @@ def backtest(
                 f"AP@{k}": score,
                 "Predicted MVP": predictions.iloc[0]["Player"],
                 "Actual MVP": predictions.sort_values("Share", ascending=False).iloc[0]["Player"],
+                "Winner Correct": predictions.iloc[0]["Player"]
+                == predictions.sort_values("Share", ascending=False).iloc[0]["Player"],
+                "Actual MVP Predicted Rank": int(
+                    predictions.sort_values("Share", ascending=False).iloc[0]["Predicted_Rk"]
+                ),
             }
         )
         all_predictions.append(predictions)
